@@ -1,7 +1,11 @@
 #include "Renderer.h"
 #include "Framebuffer.h"
+#include "Camera.h"
+#include "Scene.h"
 
 #include <cstdlib>
+
+
 
 int main(int argc, char* argv[])
 {
@@ -15,8 +19,14 @@ int main(int argc, char* argv[])
         SDL_Log("Renderer initialization failed: %s", SDL_GetError());
         return 1;
     }
+    // Camera setup
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
+    float aspectRatio = static_cast<float>(framebuffer.GetWidth() / framebuffer.GetHeight());
+    Camera camera(aspectRatio);
+	Scene scene;
+
+
 
     bool quit = false;
 
@@ -38,17 +48,10 @@ int main(int argc, char* argv[])
             break;
 
         // Clear the framebuffer to black.
-        framebuffer.Clear();
-
-        // Generate randomly positioned white pixels.
-        for (int i = 0; i < 300; i++)
-        {
-            framebuffer.SetPixel(
-                std::rand() % WIDTH,
-                std::rand() % HEIGHT,
-                glm::vec3(1.0f)
-            );
-        }
+        //framebuffer.Clear();
+                 
+        // render the scene into the framebuffer.
+        scene.Render(framebuffer, camera);
 
         // Upload the pixel data to the SDL texture.
         framebuffer.Update();
