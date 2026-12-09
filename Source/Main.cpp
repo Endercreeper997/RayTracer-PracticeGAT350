@@ -2,6 +2,7 @@
 #include "Framebuffer.h"
 #include "Camera.h"
 #include "Scene.h"
+#include "Sphere.h"
 
 #include <cstdlib>
 
@@ -25,9 +26,30 @@ int main(int argc, char* argv[])
     float aspectRatio = static_cast<float>(framebuffer.GetWidth() / framebuffer.GetHeight());
     Camera camera(aspectRatio);
 	Scene scene;
+    
+
+    
+    // Spheres
+    scene.AddObject(std::make_unique<Sphere>(
+        glm::vec3{ -3.5, 0, -3 },
+        0.5f,
+        glm::vec3{ 1, 0, 0 }
+    ));
+
+    scene.AddObject(std::make_unique<Sphere>(
+        glm::vec3{ -4, 0, -4 },
+        1.2f,
+        glm::vec3{ 0, 1, 0 }
+    ));
+
+    scene.AddObject(std::make_unique<Sphere>(
+        glm::vec3{ -6, 0, -3 },
+        0.7f,
+        glm::vec3{ 0, 0, 1 }
+    ));
 
 
-
+    // main loop
     bool quit = false;
 
     while (!quit)
@@ -49,6 +71,7 @@ int main(int argc, char* argv[])
 
         // Clear the framebuffer to black.
         //framebuffer.Clear();
+
                  
         // render the scene into the framebuffer.
         scene.Render(framebuffer, camera);
