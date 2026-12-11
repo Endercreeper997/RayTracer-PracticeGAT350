@@ -1,8 +1,12 @@
 #include "Renderer.h"
 #include "Framebuffer.h"
 #include "Camera.h"
+
 #include "Scene.h"
+#include "Material.h"
+
 #include "Sphere.h"
+#include "Plane.h"
 
 #include <cstdlib>
 
@@ -23,31 +27,35 @@ int main(int argc, char* argv[])
     // Camera setup
 
     Framebuffer framebuffer(renderer.GetRenderer(), WIDTH, HEIGHT);
-    float aspectRatio = static_cast<float>(framebuffer.GetWidth() / framebuffer.GetHeight());
+    //float aspectRatio = static_cast<float>(framebuffer.GetWidth() / framebuffer.GetHeight());
+    float aspectRatio =
+        static_cast<float>(framebuffer.GetWidth()) /
+        static_cast<float>(framebuffer.GetHeight());
     Camera camera(aspectRatio);
 	Scene scene;
     
+    // create dielectric materials
+    auto glassMaterial = std::make_shared<Dielectric>(glm::vec3{ 1.0f, 1.0f, 2.0f }, 2.5f);
+    auto coloredGlassMaterial = std::make_shared<Dielectric>(glm::vec3{ 0.5f, 0.8f, 1.0f }, 1.3f);
 
-    
-    // Spheres
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -3.5, 0, -3 },
-        0.5f,
-        glm::vec3{ 1, 0, 0 }
-    ));
+    // create emissive materials
+    auto whiteLightMaterial = std::make_shared<Emissive>(glm::vec3{ 1.0f, 1.0f, 1.0f }, 4.0f);
+    auto redLightMaterial = std::make_shared<Emissive>(glm::vec3{ 2.0f, 0.0f, 0.0f }, 3.0f);
 
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -4, 0, -4 },
-        1.2f,
-        glm::vec3{ 0, 1, 0 }
-    ));
+    // add dielectric objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ -3.0f, 0.0f, -3.0f }, 2.0f, glassMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 2.0f, 0.0f, 2.0f }, 1.5f, coloredGlassMaterial));
 
-    scene.AddObject(std::make_unique<Sphere>(
-        glm::vec3{ -6, 0, -3 },
-        0.7f,
-        glm::vec3{ 0, 0, 1 }
-    ));
+    // add emissive objects
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 0.0f, 3.0f, -3.0f }, 1.5f, whiteLightMaterial));
+    scene.AddObject(std::make_unique<Sphere>(glm::vec3{ 3.0f, 1.0f, -1.0f }, 1.0f, redLightMaterial));
 
+    // add ground plane
+    auto groundMaterial = std::make_shared<Lambertian>(glm::vec3{ 0.5f, 0.5f, 0.5f });
+    scene.AddObject(std::make_unique<Plane>(glm::vec3{ 0.0f, -2.0f, 0.0f }, glm::vec3{ 0.0f, 1.0f, 0.0f }, groundMaterial));
+
+    // render the scene into the framebuffer
+    scene.Render(framebuffer, camera, 8);
 
     // main loop
     bool quit = false;
@@ -74,7 +82,7 @@ int main(int argc, char* argv[])
 
                  
         // render the scene into the framebuffer.
-        scene.Render(framebuffer, camera);
+        //scene.Render(framebuffer, camera);
 
         // Upload the pixel data to the SDL texture.
         framebuffer.Update();
